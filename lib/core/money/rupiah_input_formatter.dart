@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'rupiah.dart';
 
 class RupiahInputFormatter extends TextInputFormatter {
-  const RupiahInputFormatter({this.maxDigits = 12});
+  const RupiahInputFormatter({this.maxDigits = 13});
 
   final int maxDigits;
 

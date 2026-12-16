@@ -165,6 +165,20 @@ class _Dashboard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (wallets.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 48, 16, 96),
+        children: [
+          EmptyState(
+            icon: Symbols.account_balance_wallet_rounded,
+            title: context.l10n.noWalletsBody,
+            body: context.l10n.firstWalletBody,
+            actionLabel: context.l10n.createWallet,
+            onAction: () => context.push('/wallets/new'),
+          ),
+        ],
+      );
+    }
     final total = wallets.fold<int>(0, (sum, item) => sum + item.balance);
     final month = monthStart(DateTime.now());
     final snapshot = ref.watch(
@@ -220,7 +234,7 @@ class _Dashboard extends ConsumerWidget {
           ],
         ),
         SizedBox(
-          height: 132,
+          height: MediaQuery.textScalerOf(context).scale(60) + 72,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: wallets.length,
@@ -493,49 +507,53 @@ class _SubscriptionBanner extends StatelessWidget {
     return Card(
       color: theme.colorScheme.secondaryContainer,
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Symbols.notifications_active_rounded,
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    due.length == 1
-                        ? context.l10n.subscriptionDue
-                        : context.l10n.subscriptionDueCount(due.length),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Symbols.notifications_active_rounded,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      due.length == 1
+                          ? context.l10n.subscriptionDue
+                          : context.l10n.subscriptionDueCount(due.length),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.onSecondaryContainer,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: onDismiss,
-                  icon: const Icon(Symbols.close_rounded),
-                  tooltip: context.l10n.dismiss,
-                ),
-              ],
-            ),
-            Text(
-              '${nearest.name} · ${formatRupiah(nearest.amount)}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSecondaryContainer,
+                  IconButton(
+                    onPressed: onDismiss,
+                    icon: const Icon(Symbols.close_rounded),
+                    tooltip: context.l10n.dismiss,
+                  ),
+                ],
               ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onOpen,
-                child: Text(context.l10n.seeAll),
+              Text(
+                '${nearest.name} · ${formatRupiah(nearest.amount)}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
               ),
-            ),
-          ],
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: onOpen,
+                  child: Text(context.l10n.viewSubscriptions),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

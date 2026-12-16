@@ -304,17 +304,19 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     final walletFilter = walletId == null ? '' : 'AND wallet_id = $walletId';
     final sql =
         '''
-SELECT 'transaction' AS row_type, t.id, t.kind, t.amount, t.date, t.note,
-       t.wallet_id, w.name AS wallet_name, c.name AS counterpart,
-       c.icon_code_point AS icon_code_point
+SELECT 'transaction' AS row_type, t.id AS id, t.kind AS kind,
+       t.amount AS amount, t.date AS date, t.note AS note,
+       t.wallet_id AS wallet_id, w.name AS wallet_name,
+       c.name AS counterpart, c.icon_code_point AS icon_code_point
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 JOIN categories c ON c.id = t.category_id
 WHERE 1 = 1 $walletFilter
 UNION ALL
-SELECT 'transfer' AS row_type, tr.id, 'transfer', tr.amount, tr.date, tr.note,
-       tr.source_wallet_id, sw.name AS wallet_name, dw.name AS counterpart,
-       0 AS icon_code_point
+SELECT 'transfer' AS row_type, tr.id AS id, 'transfer' AS kind,
+       tr.amount AS amount, tr.date AS date, tr.note AS note,
+       tr.source_wallet_id AS wallet_id, sw.name AS wallet_name,
+       dw.name AS counterpart, 0 AS icon_code_point
 FROM transfers tr
 JOIN wallets sw ON sw.id = tr.source_wallet_id
 JOIN wallets dw ON dw.id = tr.destination_wallet_id

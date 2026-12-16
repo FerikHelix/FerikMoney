@@ -23,7 +23,10 @@ class WalletDetailScreen extends ConsumerWidget {
     return wallet.when(
       data: (value) {
         if (value == null) {
-          return Scaffold(body: Center(child: Text(context.l10n.loadFailed)));
+          return Scaffold(
+            appBar: AppBar(title: Text(context.l10n.walletDetail)),
+            body: Center(child: Text(context.l10n.loadFailed)),
+          );
         }
         final balance = balances.value
             ?.where((item) => item.wallet.id == walletId)
@@ -40,6 +43,8 @@ class WalletDetailScreen extends ConsumerWidget {
                       await context.push('/wallets/$walletId/edit');
                     case 'archive':
                       await _archive(context, ref);
+                    case 'unarchive':
+                      await _unarchive(context, ref);
                     case 'delete':
                       await _delete(context, ref);
                   }
@@ -52,7 +57,15 @@ class WalletDetailScreen extends ConsumerWidget {
                       title: Text(context.l10n.edit),
                     ),
                   ),
-                  if (!archived)
+                  if (archived)
+                    PopupMenuItem(
+                      value: 'unarchive',
+                      child: ListTile(
+                        leading: const Icon(Symbols.unarchive_rounded),
+                        title: Text(context.l10n.unarchive),
+                      ),
+                    )
+                  else
                     PopupMenuItem(
                       value: 'archive',
                       child: ListTile(
@@ -78,6 +91,13 @@ class WalletDetailScreen extends ConsumerWidget {
                 .watchRecentActivity(limit: 100, walletId: walletId),
             builder: (context, snapshot) {
               final items = snapshot.data ?? const <ActivityItem>[];
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  items.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError && items.isEmpty) {
+                return Center(child: Text(context.l10n.loadFailed));
+              }
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
@@ -145,14 +165,20 @@ class WalletDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   if (items.isEmpty)
-                    EmptyState(
-                      icon: Symbols.receipt_long_rounded,
-                      title: context.l10n.emptyTransactionsBody,
-                      body: context.l10n.emptyHistoryBody,
-                      actionLabel: context.l10n.addTransaction,
-                      onAction: () =>
-                          context.push('/transactions/new?type=expense'),
-                    )
+                    archived
+                        ? EmptyState(
+                            icon: Symbols.receipt_long_rounded,
+                            title: context.l10n.emptyTransactionsBody,
+                            body: context.l10n.emptyHistoryBody,
+                          )
+                        : EmptyState(
+                            icon: Symbols.receipt_long_rounded,
+                            title: context.l10n.emptyTransactionsBody,
+                            body: context.l10n.emptyHistoryBody,
+                            actionLabel: context.l10n.addTransaction,
+                            onAction: () =>
+                                context.push('/transactions/new?type=expense'),
+                          )
                   else
                     for (final item in items)
                       ActivityTile(
@@ -174,10 +200,14 @@ class WalletDetailScreen extends ConsumerWidget {
           ),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (error, stack) =>
-          Scaffold(body: Center(child: Text(context.l10n.loadFailed))),
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.walletDetail)),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stack) => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.walletDetail)),
+        body: Center(child: Text(context.l10n.loadFailed)),
+      ),
     );
   }
 
@@ -188,14 +218,31 @@ class WalletDetailScreen extends ConsumerWidget {
       body: context.l10n.archiveWalletBody,
       confirmLabel: context.l10n.archive,
     );
-    if (!confirmed) {
+    if (!confirmed || !context.mounted) {
       return;
     }
+    await _archiveNow(context, ref);
+  }
+
+  Future<void> _archiveNow(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(databaseProvider).walletDao.archiveWallet(walletId);
       if (context.mounted) {
         showSavedMessage(context, context.l10n.walletArchived);
         context.pop();
+      }
+    } on DomainError catch (error) {
+      if (context.mounted) {
+        showSavedMessage(context, errorMessage(context, error));
+      }
+    }
+  }
+
+  Future<void> _unarchive(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(databaseProvider).walletDao.unarchiveWallet(walletId);
+      if (context.mounted) {
+        showSavedMessage(context, context.l10n.walletUnarchived);
       }
     } on DomainError catch (error) {
       if (context.mounted) {
@@ -221,9 +268,22 @@ class WalletDetailScreen extends ConsumerWidget {
         context.pop();
       }
     } on DomainError catch (error) {
-      if (context.mounted) {
-        showSavedMessage(context, errorMessage(context, error));
+      if (!context.mounted) {
+        return;
       }
+      if (error.code == ErrorCodes.walletHasHistory) {
+        final archive = await confirmAction(
+          context,
+          title: context.l10n.archiveWallet,
+          body: context.l10n.walletHasTransactions,
+          confirmLabel: context.l10n.archive,
+        );
+        if (archive && context.mounted) {
+          await _archiveNow(context, ref);
+        }
+        return;
+      }
+      showSavedMessage(context, errorMessage(context, error));
     }
   }
 }

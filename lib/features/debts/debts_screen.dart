@@ -37,12 +37,35 @@ class DebtsScreen extends ConsumerWidget {
       body: statuses.when(
         data: (items) {
           if (items.isEmpty) {
-            return EmptyState(
-              icon: Symbols.handshake_rounded,
-              title: context.l10n.debtsTitle,
-              body: context.l10n.noDebtsBody,
-              actionLabel: context.l10n.newDebt,
-              onAction: () => context.push('/debts/new?direction=utang'),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 48, 16, 96),
+              children: [
+                EmptyState(
+                  icon: Symbols.handshake_rounded,
+                  title: context.l10n.debtsTitle,
+                  body: context.l10n.noDebtsBody,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () =>
+                          context.push('/debts/new?direction=utang'),
+                      icon: const Icon(Symbols.add_rounded),
+                      label: Text(context.l10n.newDebt),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          context.push('/debts/new?direction=piutang'),
+                      icon: const Icon(Symbols.request_quote_rounded),
+                      label: Text(context.l10n.newReceivable),
+                    ),
+                  ],
+                ),
+              ],
             );
           }
           return ListView(
@@ -104,6 +127,9 @@ class _SummaryCard extends StatelessWidget {
               formatRupiah(amount),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(color: color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              semanticsLabel: '$label ${formatRupiah(amount)}',
             ),
           ],
         ),
@@ -155,6 +181,8 @@ class _DebtCard extends StatelessWidget {
             Text(
               formatRupiah(status.remaining),
               style: theme.textTheme.titleSmall,
+              semanticsLabel:
+                  '${context.l10n.remaining} ${formatRupiah(status.remaining)}',
             ),
             Text(
               statusLabel,

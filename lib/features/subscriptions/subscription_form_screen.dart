@@ -338,6 +338,7 @@ class _SubscriptionFormScreenState
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
                       labelText: context.l10n.leadDays,
+                      suffixText: context.l10n.daysUnit,
                       errorText: _leadError,
                     ),
                   ),

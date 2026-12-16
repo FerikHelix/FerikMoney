@@ -30,6 +30,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     );
     final wallets = ref.watch(allWalletBalancesProvider).value ?? const [];
     final data = snapshot.value ?? AnalyticsSnapshot.empty;
+    final currentMonth = monthStart(DateTime.now());
+    final canGoForward = _month.isBefore(currentMonth);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.analyticsTitle)),
@@ -46,7 +48,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       _month = DateTime(_month.year, _month.month - 1);
                     }),
                     icon: const Icon(Symbols.chevron_left_rounded),
-                    tooltip: context.l10n.selectMonth,
+                    tooltip: context.l10n.previousMonth,
                   ),
                   Expanded(
                     child: Text(
@@ -56,11 +58,13 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => setState(() {
-                      _month = DateTime(_month.year, _month.month + 1);
-                    }),
+                    onPressed: canGoForward
+                        ? () => setState(() {
+                            _month = DateTime(_month.year, _month.month + 1);
+                          })
+                        : null,
                     icon: const Icon(Symbols.chevron_right_rounded),
-                    tooltip: context.l10n.selectMonth,
+                    tooltip: context.l10n.nextMonth,
                   ),
                 ],
               ),
@@ -77,7 +81,11 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
               for (final item in wallets)
                 DropdownMenuItem(
                   value: item.wallet.id,
-                  child: Text(item.wallet.name),
+                  child: Text(
+                    item.wallet.archivedAt == null
+                        ? item.wallet.name
+                        : '${item.wallet.name} · ${context.l10n.archivedWallets}',
+                  ),
                 ),
             ],
             onChanged: (value) => setState(() {
@@ -179,6 +187,7 @@ class _SummaryItem extends StatelessWidget {
           style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          semanticsLabel: '$label ${formatRupiah(amount)}',
         ),
       ],
     );

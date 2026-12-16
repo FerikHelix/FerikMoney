@@ -316,6 +316,12 @@ abstract class AppLocalizations {
   /// **'{count} langganan jatuh tempo'**
   String subscriptionDueCount(int count);
 
+  /// No description provided for @viewSubscriptions.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat langganan'**
+  String get viewSubscriptions;
+
   /// No description provided for @dismiss.
   ///
   /// In id, this message translates to:
@@ -472,6 +478,12 @@ abstract class AppLocalizations {
   /// **'Kantong disembunyikan dari pilihan transaksi baru. Riwayatnya tetap tersimpan.'**
   String get archiveWalletBody;
 
+  /// No description provided for @unarchive.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan kembali'**
+  String get unarchive;
+
   /// No description provided for @deleteWallet.
   ///
   /// In id, this message translates to:
@@ -507,6 +519,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kantong diarsipkan'**
   String get walletArchived;
+
+  /// No description provided for @walletUnarchived.
+  ///
+  /// In id, this message translates to:
+  /// **'Kantong diaktifkan kembali'**
+  String get walletUnarchived;
 
   /// No description provided for @walletDeleted.
   ///
@@ -808,6 +826,18 @@ abstract class AppLocalizations {
   /// **'Pilih bulan'**
   String get selectMonth;
 
+  /// No description provided for @previousMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan sebelumnya'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan berikutnya'**
+  String get nextMonth;
+
   /// No description provided for @noDataMonth.
   ///
   /// In id, this message translates to:
@@ -922,6 +952,12 @@ abstract class AppLocalizations {
   /// **'Ingatkan sebelum'**
   String get leadDays;
 
+  /// No description provided for @daysUnit.
+  ///
+  /// In id, this message translates to:
+  /// **'hari'**
+  String get daysUnit;
+
   /// No description provided for @daysBefore.
   ///
   /// In id, this message translates to:
@@ -975,6 +1011,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Langganan disimpan'**
   String get subscriptionSaved;
+
+  /// No description provided for @subscriptionDeactivated.
+  ///
+  /// In id, this message translates to:
+  /// **'Langganan dinonaktifkan'**
+  String get subscriptionDeactivated;
+
+  /// No description provided for @subscriptionActivated.
+  ///
+  /// In id, this message translates to:
+  /// **'Langganan diaktifkan'**
+  String get subscriptionActivated;
 
   /// No description provided for @nextDue.
   ///

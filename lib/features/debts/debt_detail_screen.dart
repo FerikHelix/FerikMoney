@@ -18,11 +18,14 @@ class DebtDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final statuses = ref.watch(debtStatusesProvider);
     final status = ref.watch(debtStatusProvider(debtId));
     if (status == null) {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.debtsTitle)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: statuses.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Center(child: Text(context.l10n.loadFailed)),
       );
     }
     final entry = status.entry;
@@ -43,10 +46,11 @@ class DebtDetailScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'payment',
-                child: Text(context.l10n.recordPayment),
-              ),
+              if (!status.isSettled)
+                PopupMenuItem(
+                  value: 'payment',
+                  child: Text(context.l10n.recordPayment),
+                ),
               if (!status.isCommitted)
                 PopupMenuItem(
                   value: 'commit',
@@ -132,13 +136,19 @@ class DebtDetailScreen extends ConsumerWidget {
           Text(context.l10n.paymentsTitle, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           if (status.payments.isEmpty)
-            EmptyState(
-              icon: Symbols.payments_rounded,
-              title: context.l10n.noPaymentsBody,
-              body: '',
-              actionLabel: context.l10n.recordPayment,
-              onAction: () => context.push('/debts/$debtId/payment'),
-            )
+            status.isSettled
+                ? EmptyState(
+                    icon: Symbols.payments_rounded,
+                    title: context.l10n.noPaymentsBody,
+                    body: '',
+                  )
+                : EmptyState(
+                    icon: Symbols.payments_rounded,
+                    title: context.l10n.noPaymentsBody,
+                    body: '',
+                    actionLabel: context.l10n.recordPayment,
+                    onAction: () => context.push('/debts/$debtId/payment'),
+                  )
           else
             for (final payment in status.payments)
               Card(
@@ -154,17 +164,22 @@ class DebtDetailScreen extends ConsumerWidget {
                   ),
                   trailing: payment.transactionId == null
                       ? null
-                      : const Icon(Symbols.check_circle_rounded),
+                      : Tooltip(
+                          message: context.l10n.committedLabel,
+                          child: const Icon(Symbols.check_circle_rounded),
+                        ),
                 ),
               ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'fab-debt-$debtId',
-        onPressed: () => context.push('/debts/$debtId/payment'),
-        tooltip: context.l10n.recordPayment,
-        child: const Icon(Symbols.add_rounded),
-      ),
+      floatingActionButton: status.isSettled
+          ? null
+          : FloatingActionButton(
+              heroTag: 'fab-debt-$debtId',
+              onPressed: () => context.push('/debts/$debtId/payment'),
+              tooltip: context.l10n.recordPayment,
+              child: const Icon(Symbols.add_rounded),
+            ),
     );
   }
 

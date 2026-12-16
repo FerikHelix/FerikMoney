@@ -141,6 +141,70 @@ class WalletEditorState extends ConsumerState<WalletEditor> {
     }
   }
 
+  Widget _iconOption(BuildContext context, IconData icon) {
+    final theme = Theme.of(context);
+    final selected = _icon == icon.codePoint;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: context.l10n.iconLabel,
+      child: Material(
+        color: selected
+            ? Color(_color).withValues(alpha: 0.2)
+            : theme.colorScheme.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected
+              ? BorderSide(color: Color(_color), width: 2)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            setState(() => _icon = icon.codePoint);
+            _markDirty();
+          },
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Icon(icon, color: Color(_color)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _colorOption({required int color, required bool selected}) {
+    final base = Color(color);
+    final checkColor =
+        ThemeData.estimateBrightnessForColor(base) == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: context.l10n.colorLabel,
+      child: Material(
+        color: base,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            setState(() => _color = color);
+            _markDirty();
+          },
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: selected
+                ? Icon(Symbols.check_rounded, size: 20, color: checkColor)
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -187,66 +251,17 @@ class WalletEditorState extends ConsumerState<WalletEditor> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [
-            for (final icon in _icons)
-              InkWell(
-                onTap: () {
-                  setState(() => _icon = icon.codePoint);
-                  _markDirty();
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: _icon == icon.codePoint
-                        ? Color(_color).withValues(alpha: 0.2)
-                        : theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                    border: _icon == icon.codePoint
-                        ? Border.all(color: Color(_color), width: 2)
-                        : null,
-                  ),
-                  child: Icon(icon, color: Color(_color)),
-                ),
-              ),
-          ],
+          children: [for (final icon in _icons) _iconOption(context, icon)],
         ),
         const SizedBox(height: 20),
         Text(context.l10n.colorLabel, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 10,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final color in _colors)
-              InkWell(
-                onTap: () {
-                  setState(() => _color = color);
-                  _markDirty();
-                },
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Color(color),
-                    shape: BoxShape.circle,
-                    border: _color == color
-                        ? Border.all(
-                            color: theme.colorScheme.onSurface,
-                            width: 2,
-                          )
-                        : null,
-                  ),
-                  child: _color == color
-                      ? const Icon(
-                          Symbols.check_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        )
-                      : null,
-                ),
-              ),
+              _colorOption(color: color, selected: _color == color),
           ],
         ),
         const SizedBox(height: 96),

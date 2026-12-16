@@ -50,7 +50,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Symbols.info_rounded),
             title: Text(context.l10n.about),
-            subtitle: Text(context.l10n.versionLabel('1.0.0')),
+            subtitle: Text(context.l10n.versionLabel('1.0.1')),
           ),
         ],
       ),

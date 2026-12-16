@@ -125,6 +125,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get viewSubscriptions => 'Lihat langganan';
+
+  @override
   String get dismiss => 'Tutup';
 
   @override
@@ -204,6 +207,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Kantong disembunyikan dari pilihan transaksi baru. Riwayatnya tetap tersimpan.';
 
   @override
+  String get unarchive => 'Aktifkan kembali';
+
+  @override
   String get deleteWallet => 'Hapus kantong';
 
   @override
@@ -221,6 +227,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get walletArchived => 'Kantong diarsipkan';
+
+  @override
+  String get walletUnarchived => 'Kantong diaktifkan kembali';
 
   @override
   String get walletDeleted => 'Kantong dihapus';
@@ -375,6 +384,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get selectMonth => 'Pilih bulan';
 
   @override
+  String get previousMonth => 'Bulan sebelumnya';
+
+  @override
+  String get nextMonth => 'Bulan berikutnya';
+
+  @override
   String get noDataMonth => 'Tidak ada data pada bulan ini.';
 
   @override
@@ -434,6 +449,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get leadDays => 'Ingatkan sebelum';
 
   @override
+  String get daysUnit => 'hari';
+
+  @override
   String daysBefore(int count) {
     return '$count hari';
   }
@@ -462,6 +480,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get subscriptionSaved => 'Langganan disimpan';
+
+  @override
+  String get subscriptionDeactivated => 'Langganan dinonaktifkan';
+
+  @override
+  String get subscriptionActivated => 'Langganan diaktifkan';
 
   @override
   String nextDue(String date) {

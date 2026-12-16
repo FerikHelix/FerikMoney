@@ -1,6 +1,7 @@
 import 'package:ferik_money/core/dates/date_keys.dart';
 import 'package:ferik_money/core/dates/subscription_due.dart';
 import 'package:ferik_money/core/money/rupiah.dart';
+import 'package:ferik_money/core/money/rupiah_input_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -21,6 +22,15 @@ void main() {
     test('formats percentages', () {
       expect(formatPercentage(60), '60%');
       expect(formatPercentage(33.333), '33.3%');
+    });
+
+    test('formatter keeps a 13-digit amount for validation', () {
+      const formatter = RupiahInputFormatter();
+      final value = formatter.formatEditUpdate(
+        const TextEditingValue(),
+        const TextEditingValue(text: '1000000000000'),
+      );
+      expect(value.text, '1.000.000.000.000');
     });
   });
 

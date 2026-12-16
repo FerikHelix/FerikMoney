@@ -54,8 +54,7 @@ class SubscriptionsScreen extends ConsumerWidget {
                       context.push('/subscriptions/${subscription.id}/edit'),
                   onPay: () => _pay(context, subscription),
                   onSkip: () => _skip(context, ref, subscription),
-                  onDeactivate: () =>
-                      _toggle(context, ref, subscription, false),
+                  onToggle: () => _toggle(context, ref, subscription, false),
                 ),
               if (inactive.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -71,8 +70,7 @@ class SubscriptionsScreen extends ConsumerWidget {
                         context.push('/subscriptions/${subscription.id}/edit'),
                     onPay: () => _pay(context, subscription),
                     onSkip: () => _skip(context, ref, subscription),
-                    onDeactivate: () =>
-                        _toggle(context, ref, subscription, true),
+                    onToggle: () => _toggle(context, ref, subscription, true),
                   ),
               ],
             ],
@@ -127,6 +125,14 @@ class SubscriptionsScreen extends ConsumerWidget {
         .read(databaseProvider)
         .subscriptionDao
         .setActive(subscription.id, active);
+    if (context.mounted) {
+      showSavedMessage(
+        context,
+        active
+            ? context.l10n.subscriptionActivated
+            : context.l10n.subscriptionDeactivated,
+      );
+    }
   }
 }
 
@@ -137,7 +143,7 @@ class _SubscriptionCard extends StatelessWidget {
     required this.onEdit,
     required this.onPay,
     required this.onSkip,
-    required this.onDeactivate,
+    required this.onToggle,
   });
 
   final SubscriptionEntry subscription;
@@ -145,7 +151,7 @@ class _SubscriptionCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onPay;
   final VoidCallback onSkip;
-  final VoidCallback onDeactivate;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -222,15 +228,17 @@ class _SubscriptionCard extends StatelessWidget {
                   case 'skip':
                     onSkip();
                   case 'toggle':
-                    onDeactivate();
+                    onToggle();
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(value: 'pay', child: Text(context.l10n.pay)),
-                PopupMenuItem(
-                  value: 'skip',
-                  child: Text(context.l10n.skipCycle),
-                ),
+                if (subscription.active) ...[
+                  PopupMenuItem(value: 'pay', child: Text(context.l10n.pay)),
+                  PopupMenuItem(
+                    value: 'skip',
+                    child: Text(context.l10n.skipCycle),
+                  ),
+                ],
                 PopupMenuItem(value: 'edit', child: Text(context.l10n.edit)),
                 PopupMenuItem(
                   value: 'toggle',

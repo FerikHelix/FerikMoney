@@ -63,9 +63,9 @@ class ActivityTile extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(color: amountColor),
             semanticsLabel: switch (item.kind) {
               ActivityKind.income =>
-                '${context.l10n.income} ${formatRupiah(item.amount)}',
+                '${context.l10n.income} +${formatRupiah(item.amount)}',
               ActivityKind.expense =>
-                '${context.l10n.expense} ${formatRupiah(item.amount)}',
+                '${context.l10n.expense} -${formatRupiah(item.amount)}',
               ActivityKind.transfer =>
                 '${context.l10n.addTransfer} ${formatRupiah(item.amount)}',
             },

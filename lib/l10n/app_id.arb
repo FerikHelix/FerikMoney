@@ -51,6 +51,7 @@
       }
     }
   },
+  "viewSubscriptions": "Lihat langganan",
   "dismiss": "Tutup",
   "firstWalletTitle": "Buat kantong pertama",
   "firstWalletBody": "Tambahkan kantong untuk mulai mencatat uang.",
@@ -77,12 +78,14 @@
   "walletDetail": "Detail kantong",
   "archiveWallet": "Arsipkan kantong",
   "archiveWalletBody": "Kantong disembunyikan dari pilihan transaksi baru. Riwayatnya tetap tersimpan.",
+  "unarchive": "Aktifkan kembali",
   "deleteWallet": "Hapus kantong",
   "deleteWalletBody": "Kantong dan saldo awalnya dihapus permanen.",
   "lastWalletBlocked": "Minimal satu kantong harus tetap aktif.",
   "walletHasTransactions": "Kantong ini punya transaksi. Arsipkan saja.",
   "walletSaved": "Kantong disimpan",
   "walletArchived": "Kantong diarsipkan",
+  "walletUnarchived": "Kantong diaktifkan kembali",
   "walletDeleted": "Kantong dihapus",
   "negativeBalance": "Saldo minus",
   "transactionHistory": "Riwayat transaksi",
@@ -133,6 +136,8 @@
   "continueLabel": "Lanjutkan",
   "analyticsTitle": "Analitik",
   "selectMonth": "Pilih bulan",
+  "previousMonth": "Bulan sebelumnya",
+  "nextMonth": "Bulan berikutnya",
   "noDataMonth": "Tidak ada data pada bulan ini.",
   "noDataMonthBody": "Catat transaksi untuk melihat ringkasan.",
   "expenseBreakdown": "Pengeluaran per kategori",
@@ -159,6 +164,7 @@
   "dueDay": "Tanggal jatuh tempo",
   "dueMonth": "Bulan jatuh tempo",
   "leadDays": "Ingatkan sebelum",
+  "daysUnit": "hari",
   "daysBefore": "{count} hari",
   "@daysBefore": {
     "placeholders": {
@@ -175,6 +181,8 @@
   "skip": "Lewati",
   "subscriptionSkipped": "Siklus dilewati",
   "subscriptionSaved": "Langganan disimpan",
+  "subscriptionDeactivated": "Langganan dinonaktifkan",
+  "subscriptionActivated": "Langganan diaktifkan",
   "nextDue": "Jatuh tempo {date}",
   "@nextDue": {
     "placeholders": {

@@ -111,7 +111,91 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pengeluaran disimpan'), findsOneWidget);
+    expect(find.text('-Rp 35.000'), findsOneWidget);
     expect(await db.walletDao.currentBalance(walletId), 65000);
+
+    final seeAll = find.text('Lihat semua').last;
+    await tester.ensureVisible(seeAll);
+    await tester.pumpAndSettle();
+    await tester.tap(seeAll);
+    await tester.pumpAndSettle();
+    expect(find.text('Riwayat transaksi'), findsOneWidget);
+    expect(find.text('-Rp 35.000'), findsOneWidget);
+  });
+
+  testWidgets('rapid save taps create only one transaction', (tester) async {
+    final db = await newDatabase();
+    final walletId = await addWallet(db, opening: 100000);
+    await pumpApp(tester, db);
+
+    await tester.tap(find.byTooltip('Tambah pengeluaran'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '35000');
+    final save = find.widgetWithText(FilledButton, 'Simpan pengeluaran');
+    await tester.tap(save);
+    await tester.tap(save);
+    await tester.pump();
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.text('Pengeluaran disimpan').evaluate().isNotEmpty) {
+        break;
+      }
+    }
+
+    final transactions = await db
+        .customSelect('SELECT * FROM transactions')
+        .get();
+    expect(transactions, hasLength(1));
+    expect(await db.walletDao.currentBalance(walletId), 65000);
+  });
+
+  testWidgets('archived wallets can be re-activated from detail', (
+    tester,
+  ) async {
+    final db = await newDatabase();
+    final walletId = await addWallet(db, name: 'Dompet');
+    await addWallet(db, name: 'Cadangan');
+    await db.walletDao.archiveWallet(walletId);
+    await pumpApp(tester, db);
+
+    await tester.tap(find.byIcon(Symbols.account_balance_wallet_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dompet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Diarsipkan'), findsWidgets);
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aktifkan kembali'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kantong diaktifkan kembali'), findsOneWidget);
+    final wallet = await db.walletDao.byId(walletId);
+    expect(wallet!.archivedAt, isNull);
+  });
+
+  testWidgets('tapping the subscription banner opens subscriptions', (
+    tester,
+  ) async {
+    final db = await newDatabase();
+    final walletId = await addWallet(db);
+    final tagihan = await category(db, 'Tagihan');
+    final today = DateTime.now();
+    await db.subscriptionDao.createSubscription(
+      name: 'Netflix',
+      amount: 54000,
+      walletId: walletId,
+      categoryId: tagihan.id,
+      cycle: SubscriptionCycle.monthly,
+      anchorDay: today.day,
+      leadDays: 3,
+      from: today,
+    );
+    await pumpApp(tester, db);
+
+    await tester.tap(find.text('Langganan jatuh tempo'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bulanan'), findsOneWidget);
   });
 
   testWidgets('shows monthly analytics totals', (tester) async {

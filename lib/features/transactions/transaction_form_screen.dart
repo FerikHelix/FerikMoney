@@ -54,6 +54,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   bool _saved = false;
   bool _dirty = false;
   String? _amountError;
+  String? _feeError;
   String? _walletError;
   String? _categoryError;
   String? _walletPairError;
@@ -236,6 +237,13 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     }
 
     if (_isTransfer) {
+      final fee = parseRupiah(_fee.text) ?? 0;
+      if (fee > maxTransactionAmount) {
+        _feeError = context.l10n.amountTooLarge;
+        valid = false;
+      } else {
+        _feeError = null;
+      }
       if (_sourceId == null) {
         _walletError = context.l10n.requiredField;
         valid = false;
@@ -273,53 +281,48 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   }
 
   Future<void> _save() async {
-    if (!_validate()) {
+    if (_saving || !_validate()) {
       return;
     }
+    setState(() => _saving = true);
     final database = ref.read(databaseProvider);
     final amount = parseRupiah(_amount.text)!;
     final fee = _isTransfer ? (parseRupiah(_fee.text) ?? 0) : 0;
 
-    if (_isTransfer) {
-      if (fee > maxTransactionAmount) {
-        setState(() => _amountError = context.l10n.amountTooLarge);
-        return;
-      }
-      final balance = await database.walletDao.currentBalance(_sourceId!);
-      if (amount + fee > balance) {
-        if (!mounted) {
-          return;
-        }
-        final confirmed = await confirmAction(
-          context,
-          title: context.l10n.negativeBalance,
-          body: context.l10n.negativeBalanceConfirm,
-          confirmLabel: context.l10n.continueLabel,
-        );
-        if (!confirmed) {
-          return;
-        }
-      }
-    } else if (widget.type == TransactionFormType.expense) {
-      final balance = await database.walletDao.currentBalance(_walletId!);
-      if (amount > balance) {
-        if (!mounted) {
-          return;
-        }
-        final confirmed = await confirmAction(
-          context,
-          title: context.l10n.negativeBalance,
-          body: context.l10n.negativeBalanceConfirm,
-          confirmLabel: context.l10n.continueLabel,
-        );
-        if (!confirmed) {
-          return;
-        }
-      }
-    }
-
-    setState(() => _saving = true);
     try {
+      if (_isTransfer) {
+        final balance = await database.walletDao.currentBalance(_sourceId!);
+        if (amount + fee > balance) {
+          if (!mounted) {
+            return;
+          }
+          final confirmed = await confirmAction(
+            context,
+            title: context.l10n.negativeBalance,
+            body: context.l10n.negativeBalanceConfirm,
+            confirmLabel: context.l10n.continueLabel,
+          );
+          if (!confirmed) {
+            return;
+          }
+        }
+      } else if (widget.type == TransactionFormType.expense) {
+        final balance = await database.walletDao.currentBalance(_walletId!);
+        if (amount > balance) {
+          if (!mounted) {
+            return;
+          }
+          final confirmed = await confirmAction(
+            context,
+            title: context.l10n.negativeBalance,
+            body: context.l10n.negativeBalanceConfirm,
+            confirmLabel: context.l10n.continueLabel,
+          );
+          if (!confirmed) {
+            return;
+          }
+        }
+      }
       if (_isEditing) {
         if (_isTransfer) {
           await database.transactionDao.updateTransfer(
@@ -450,6 +453,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                     RupiahField(
                       controller: _fee,
                       label: context.l10n.transferFee,
+                      errorText: _feeError,
                     ),
                   ] else ...[
                     WalletDropdown(
